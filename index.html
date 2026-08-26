@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Codon: O Código da Vida - Jogo Didático de Biologia</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts: Syne & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        codon: {
+                            deep: '#040908',
+                            dark: '#081412',
+                            panel: '#0e201d',
+                            border: '#1a3a34',
+                            glow: '#10b981',
+                            amber: '#f59e0b',
+                            cyan: '#06b6d4',
+                            violet: '#8b5cf6',
+                            rose: '#f43f5e'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        display: ['Syne', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #040908;
+            color: #e2e8f0;
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 75%, rgba(6, 182, 212, 0.06) 0%, transparent 45%);
+        }
+
+        /* Tactical Game Panel Styling */
+        .codon-card {
+            background: linear-gradient(135deg, rgba(14, 32, 29, 0.92) 0%, rgba(8, 20, 18, 0.96) 100%);
+            border: 1px solid rgba(26, 58, 52, 0.8);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+            position: relative;
+        }
+
+        .codon-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.5), transparent);
+        }
+
+        /* Primary Menu Action Buttons with Tactical Cut Corners */
+        .btn-codon-primary {
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+            color: #022c22;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            transition: all 0.25s ease;
+            clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.25);
+        }
+
+        .btn-codon-primary:hover {
+            background: linear-gradient(90deg, #34d399 0%, #10b981 100%);
+            box-shadow: 0 6px 28px rgba(16, 185, 129, 0.45);
+            transform: translateY(-2px);
+        }
+
+        .btn-codon-secondary {
+            background: rgba(14, 32, 29, 0.7);
+            border: 1px solid rgba(26, 58, 52, 1);
+            color: #cbd5e1;
+            transition: all 0.25s ease;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+
+        .btn-codon-secondary:hover {
+            border-color: rgba(16, 185, 129, 0.6);
+            color: #ffffff;
+            background: rgba(20, 45, 41, 0.85);
+            transform: translateY(-2px);
+        }
+
+        /* Grid Pattern */
+        .bg-grid-pattern {
+            background-size: 40px 40px; /* Aumentado levemente para combinar com a nova escala */
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        }
+
+        @keyframes bioPulseGlow {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+        .animate-bio-glow {
+            animation: bioPulseGlow 4s infinite ease-in-out;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; } /* Scrollbar um pouco mais larga */
+        ::-webkit-scrollbar-track { background: #040908; }
+        ::-webkit-scrollbar-thumb { background: #1a3a34; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #10b981; }
+
+        /* Codon Strand Animation */
+        .dna-strand-animation {
+            background: linear-gradient(90deg, rgba(16,185,129,0.2), rgba(6,182,212,0.2));
+            background-size: 200% 200%;
+            animation: strandGlow 3s ease infinite;
+        }
+        @keyframes strandGlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+    </style>
+</head>
+<!-- ADICIONADO: text-base para aumentar a fonte padrão global de 16px para base sólida -->
+<body class="min-h-screen flex flex-col justify-between selection:bg-emerald-500 selection:text-black bg-grid-pattern relative text-base">
+
+    <!-- Interactive Canvas Layer -->
+    <canvas id="bioCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <header class="relative z-10 w-full max-w-7xl mx-auto px-4 py-4 md:px-8 flex justify-between items-center">
+        <!-- Logo Branding -->
+        <button onclick="showScreen('mainMenu')" class="flex items-center gap-3.5 text-left group">
+            <div class="w-12 h-12 rounded-lg bg-emerald-500/10 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-2xl font-black shadow-inner group-hover:scale-105 transition">
+                <i class="fa-solid fa-dna"></i>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="font-display font-extrabold text-3xl tracking-wider text-white">CO<span class="text-emerald-400">DON</span></span>
+                    <!-- AUMENTADO: text-[10px] -> text-xs -->
+                    <span class="text-xs font-mono font-semibold px-2 py-1 rounded bg-emerald-950/80 text-emerald-400 border border-emerald-800">1º EM</span>
+                </div>
+                <!-- AUMENTADO: text-[11px] -> text-sm -->
+                <p class="text-sm text-slate-400 font-mono tracking-wider uppercase">O Código da Vida</p>
+            </div>
+        </button>
+
+        <!-- Right Controls & Profile Card -->
+        <div class="flex items-center gap-3">
+            <button onclick="openModal('badgesModal')" class="hidden sm:flex items-center gap-2 px-4 py-2 rounded-xl codon-card hover:border-amber-500/50 transition text-amber-400 text-sm font-mono" title="Conquistas e Selos">
+                <i class="fa-solid fa-award text-lg"></i>
+                <span id="headerBadgeCount" class="font-bold">0/6</span>
+            </button>
+
+            <button onclick="openModal('profileModal')" class="flex items-center gap-3 px-4 py-2 rounded-xl codon-card hover:border-emerald-500/50 transition-all text-left group relative" title="Clique para editar seu perfil">
+                <div id="playerAvatarBg" class="w-10 h-10 rounded-lg bg-emerald-950 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-lg relative">
+                    <span id="playerAvatarIcon"><i class="fa-solid fa-microscope"></i></span>
+                </div>
+                
+                <div class="hidden sm:block pr-1">
+                    <div class="flex items-center gap-2">
+                        <!-- AUMENTADO: text-xs -> text-sm -->
+                        <span id="playerName" class="text-sm font-bold text-slate-200 group-hover:text-emerald-400 transition">Estudante</span>
+                        <!-- AUMENTADO: text-[9px] -> text-[11px] -->
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-900 text-amber-400 border border-amber-500/30">Nível <span id="playerLevel">1</span></span>
+                    </div>
+                    <div class="w-28 bg-slate-900 rounded-full h-1.5 mt-1.5 overflow-hidden border border-slate-800">
+                        <div id="playerXpBar" class="bg-gradient-to-r from-emerald-500 to-cyan-400 h-full w-0 transition-all duration-500"></div>
+                    </div>
+                </div>
+            </button>
+
+            <button onclick="openModal('settingsModal')" class="w-10 h-10 rounded-xl codon-card flex items-center justify-center text-slate-400 hover:text-emerald-400 hover:border-emerald-500/50 transition" title="Configurações">
+                <i class="fa-solid fa-sliders"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="relative z-10 w-full max-w-7xl mx-auto px-4 py-4 md:py-8 flex-1 flex flex-col justify-center items-center">
+        
+        <!-- SCREEN 1: MAIN MENU VIEW -->
+        <div id="screenMainMenu" class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            
+            <div class="lg:col-span-7 text-center lg:text-left space-y-6">
+                
+                <!-- AUMENTADO: text-xs -> text-sm -->
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-sm font-mono tracking-widest uppercase animate-bio-glow">
+                    <i class="fa-solid fa-atom"></i> Biologia • 1º Ano Ensino Médio (BNCC)
+                </div>
+
+                <div>
+                    <!-- AUMENTADO: text-5xl sm:text-6xl md:text-7xl -> text-6xl sm:text-7xl md:text-8xl -->
+                    <h1 class="font-display text-6xl sm:text-7xl md:text-8xl font-extrabold tracking-tight text-white leading-none">
+                        CO<span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-cyan-400 to-teal-300">DON</span>
+                    </h1>
+                    <!-- AUMENTADO: text-sm sm:text-base -> text-base sm:text-lg -->
+                    <p class="text-base sm:text-lg text-slate-300 mt-4 max-w-md mx-auto lg:mx-0 font-sans leading-relaxed">
+                        Desvende os segredos da biologia celular, decodifique trincas de RNA e vença desafios científicos interativos!
+                    </p>
+                </div>
+
+                <div class="pt-4 space-y-4 max-w-sm mx-auto lg:mx-0">
+                    <button onclick="showScreen('levelSelect')" class="btn-codon-primary w-full py-4 px-6 flex items-center justify-between group">
+                        <span class="flex items-center gap-3.5">
+                            <i class="fa-solid fa-play text-lg"></i>
+                            <!-- AUMENTADO: text-sm -> text-base -->
+                            <span class="text-base font-extrabold tracking-wider">INICIAR JOGO</span>
+                        </span>
+                        <i class="fa-solid fa-arrow-right opacity-60 group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+
+                    <button onclick="openModal('studyModal')" class="btn-codon-secondary w-full py-4 px-6 flex items-center justify-between group">
+                        <span class="flex items-center gap-3.5">
+                            <i class="fa-solid fa-book-bookmark text-lg text-cyan-400"></i>
+                            <span class="text-sm font-bold tracking-wider">ESTUDAR CONTEÚDO</span>
+                        </span>
+                        <i class="fa-solid fa-chevron-right text-slate-500 group-hover:text-cyan-400 group-hover:translate-x-1 transition-all"></i>
+                    </button>
+
+                    <button onclick="openModal('badgesModal')" class="btn-codon-secondary w-full py-4 px-6 flex items-center justify-between group">
+                        <span class="flex items-center gap-3.5">
+                            <i class="fa-solid fa-award text-lg text-amber-400"></i>
+                            <span class="text-sm font-bold tracking-wider">GALERIA DE SELOS</span>
+                        </span>
+                        <i class="fa-solid fa-chevron-right text-slate-500 group-hover:text-amber-400 group-hover:translate-x-1 transition-all"></i>
+                    </button>
+
+                    <button onclick="openModal('aboutModal')" class="btn-codon-secondary w-full py-4 px-6 flex items-center justify-between group">
+                        <span class="flex items-center gap-3.5">
+                            <i class="fa-solid fa-graduation-cap text-lg text-violet-400"></i>
+                            <span class="text-sm font-bold tracking-wider">SOBRE NÓS</span>
+                        </span>
+                        <i class="fa-solid fa-chevron-right text-slate-500 group-hover:text-violet-400 group-hover:translate-x-1 transition-all"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Side: Interactive Cell & DNA Visual Stage -->
+            <div class="lg:col-span-5 hidden lg:block">
+                <div class="codon-card rounded-2xl p-8 relative overflow-hidden border border-emerald-500/30">
+                    <!-- AUMENTADO: text-xs -> text-sm -->
+                    <div class="text-sm font-mono text-emerald-400/80 mb-4 flex justify-between items-center border-b border-slate-800 pb-3">
+                        <span><i class="fa-solid fa-circle-nodes"></i> SIMULADOR MOLECULAR</span>
+                        <span class="text-xs text-slate-500">BNCC 1º EM</span>
+                    </div>
+
+                    <div class="relative h-72 flex items-center justify-center">
+                        <div class="w-48 h-48 rounded-full border border-emerald-500/20 bg-emerald-950/20 flex items-center justify-center animate-pulse relative">
+                            <div class="w-32 h-32 rounded-full border border-cyan-500/30 bg-cyan-950/20 flex items-center justify-center">
+                                <div class="w-20 h-20 rounded-full bg-gradient-to-tr from-emerald-500/20 to-cyan-500/20 flex items-center justify-center border border-emerald-400/40">
+                                    <i class="fa-solid fa-dna text-4xl text-emerald-400"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AUMENTADO: text-[10px] -> text-xs -->
+                        <div class="absolute top-4 left-4 bg-slate-950/90 border border-slate-800 px-3 py-1.5 rounded text-xs font-mono text-slate-300">
+                            <span class="text-emerald-400 font-bold">DNA:</span> Adenina • Timina
+                        </div>
+
+                        <div class="absolute bottom-4 right-4 bg-slate-950/90 border border-slate-800 px-3 py-1.5 rounded text-xs font-mono text-slate-300">
+                            <span class="text-cyan-400 font-bold">RNA:</span> Uracila • Citosina
+                        </div>
+                    </div>
+
+                    <!-- AUMENTADO: text-[11px] -> text-sm -->
+                    <div class="mt-6 pt-4 border-t border-slate-800 text-sm text-slate-400 flex items-center justify-between">
+                        <span>Aprenda Biologia Jogando</span>
+                        <span class="text-emerald-400 font-semibold"><i class="fa-solid fa-check-double mr-1"></i> Modo Ativo</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 2: LEVEL SELECTION VIEW -->
+        <div id="screenLevelSelect" class="w-full max-w-4xl space-y-6 hidden">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                <div>
+                    <!-- AUMENTADO: text-2xl md:text-3xl -> text-3xl md:text-4xl -->
+                    <h2 class="font-display font-extrabold text-3xl md:text-4xl text-white flex items-center gap-3">
+                        <i class="fa-solid fa-map text-emerald-400"></i> Seleção de Módulos
+                    </h2>
+                    <!-- AUMENTADO: text-xs -> text-sm -->
+                    <p class="text-sm text-slate-400 font-mono mt-2">Escolha um módulo para testar seus conhecimentos e evoluir seu nível</p>
+                </div>
+                <!-- AUMENTADO: text-xs -> text-sm -->
+                <button onclick="showScreen('mainMenu')" class="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-emerald-500 text-sm font-mono transition flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-left"></i> Voltar ao Menu
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Level 1 Card (Aplicado aumento de padding e texto em todos os cards) -->
+                <div class="codon-card rounded-2xl p-6 border border-emerald-500/40 hover:border-emerald-400 transition group flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="px-3 py-1.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-bold uppercase">Módulo 1</span>
+                            <span class="text-amber-400 text-sm font-mono"><i class="fa-solid fa-star"></i> Nível Básico</span>
+                        </div>
+                        <!-- AUMENTADO: text-lg -> text-xl -->
+                        <h3 class="font-display font-bold text-xl text-white group-hover:text-emerald-400 transition">Bioquímica & Moléculas da Vida</h3>
+                        <!-- AUMENTADO: text-xs -> text-sm -->
+                        <p class="text-sm text-slate-400 mt-3 leading-relaxed">
+                            Água, sais minerais, carboidratos, lipídios, proteínas e enzimas. Entenda a composição primária das células.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between">
+                        <span class="text-sm font-mono text-slate-500">Recompensa: +150 XP</span>
+                        <button onclick="startLevel(1)" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-sm uppercase tracking-wider transition flex items-center gap-2">
+                            Jogar <i class="fa-solid fa-play"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Level 2 Card -->
+                <div class="codon-card rounded-2xl p-6 border border-cyan-500/40 hover:border-cyan-400 transition group flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="px-3 py-1.5 rounded bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-mono font-bold uppercase">Módulo 2</span>
+                            <span class="text-amber-400 text-sm font-mono"><i class="fa-solid fa-star"></i> Nível Intermediário</span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white group-hover:text-cyan-400 transition">Citologia & Organelas Celulares</h3>
+                        <p class="text-sm text-slate-400 mt-3 leading-relaxed">
+                            Membrana plasmática, mitocôndrias, complexo de Golgi e respiração celular. Conheça as fábricas da vida.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between">
+                        <span class="text-sm font-mono text-slate-500">Recompensa: +200 XP</span>
+                        <button onclick="startLevel(2)" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold text-sm uppercase tracking-wider transition flex items-center gap-2">
+                            Jogar <i class="fa-solid fa-play"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Level 3 Card -->
+                <div class="codon-card rounded-2xl p-6 border border-violet-500/40 hover:border-violet-400 transition group flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="px-3 py-1.5 rounded bg-violet-500/10 border border-violet-500/30 text-violet-400 text-xs font-mono font-bold uppercase">Módulo 3</span>
+                            <span class="text-amber-400 text-sm font-mono"><i class="fa-solid fa-star"></i> Desafio de Códons</span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white group-hover:text-violet-400 transition">Genética, Códons & Síntese Proteica</h3>
+                        <p class="text-sm text-slate-400 mt-3 leading-relaxed">
+                            Transcrição do DNA, tradução de trincas (Códons) e pareamento de bases no ribossomo.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between">
+                        <span class="text-sm font-mono text-slate-500">Recompensa: +250 XP</span>
+                        <button onclick="startLevel(3)" class="px-5 py-2.5 rounded-xl bg-violet-500 hover:bg-violet-400 text-white font-extrabold text-sm uppercase tracking-wider transition flex items-center gap-2">
+                            Jogar <i class="fa-solid fa-play"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Level 4 Card -->
+                <div class="codon-card rounded-2xl p-6 border border-amber-500/40 hover:border-amber-400 transition group flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="px-3 py-1.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-mono font-bold uppercase">Módulo 4</span>
+                            <span class="text-amber-400 text-sm font-mono"><i class="fa-solid fa-star"></i> Ecologia Integrada</span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white group-hover:text-amber-400 transition">Ecologia & Cadeias Alimentares</h3>
+                        <p class="text-sm text-slate-400 mt-3 leading-relaxed">
+                            Fluxo de energia, teias tróficas, ciclos biogeoquímicos e equilíbrio nos ecossistemas.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between">
+                        <span class="text-sm font-mono text-slate-500">Recompensa: +200 XP</span>
+                        <button onclick="startLevel(4)" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-sm uppercase tracking-wider transition flex items-center gap-2">
+                            Jogar <i class="fa-solid fa-play"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: ACTIVE GAMEPLAY VIEW -->
+        <div id="screenGameplay" class="w-full max-w-3xl space-y-5 hidden">
+            <div class="codon-card rounded-2xl p-5 flex justify-between items-center border border-emerald-500/30">
+                <div class="flex items-center gap-4">
+                    <button onclick="showScreen('levelSelect')" class="w-10 h-10 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 flex items-center justify-center hover:text-white" title="Sair do Desafio">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <div>
+                        <span id="gameModuleTitle" class="text-xs font-mono text-emerald-400 uppercase font-bold tracking-wider">Módulo 1: Bioquímica</span>
+                        <!-- AUMENTADO: text-sm -> text-base -->
+                        <h4 id="gameQuestionCounter" class="font-display font-bold text-white text-base">Questão 1 de 5</h4>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-6">
+                    <div class="text-right">
+                        <div class="text-xs font-mono text-slate-400">Energia (ATP)</div>
+                        <!-- AUMENTADO: text-sm -> text-base -->
+                        <div class="flex items-center gap-1 text-amber-400 font-mono font-bold text-base">
+                            <i class="fa-solid fa-bolt animate-pulse"></i>
+                            <span id="gameAtpMeter">100%</span>
+                        </div>
+                    </div>
+
+                    <div class="text-right border-l border-slate-800 pl-4">
+                        <div class="text-xs font-mono text-slate-400">Pontos</div>
+                        <div id="gameScoreMeter" class="font-mono font-bold text-emerald-400 text-base">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="gameStageCard" class="codon-card rounded-2xl p-6 md:p-8 border border-emerald-500/30 space-y-6 min-h-[400px] flex flex-col justify-center">
+                <div id="dynamicGameContent" class="space-y-6">
+                    <!-- Gerado via JS -->
+                </div>
+
+                <div id="gameFeedbackBox" class="hidden p-5 rounded-xl text-sm space-y-3 font-sans border transition-all mt-4">
+                    <div id="gameFeedbackTitle" class="font-bold flex items-center gap-2 text-base"></div>
+                    <p id="gameFeedbackText" class="text-slate-300 leading-relaxed"></p>
+                    <div class="pt-3 flex justify-end">
+                        <button onclick="nextQuestion()" id="btnNextQuestion" class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-sm uppercase tracking-wider transition flex items-center gap-2">
+                            Próxima Questão <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="relative z-10 w-full max-w-7xl mx-auto px-4 py-6 text-center text-sm text-slate-500 flex flex-col sm:flex-row justify-between items-center gap-3 border-t border-slate-900">
+        <p class="font-mono text-sm">© 2026 Codon: O Código da Vida • Biologia 1º EM (BNCC)</p>
+        <button onclick="openModal('aboutModal')" class="hover:text-emerald-400 transition font-mono text-sm">Projeto Pedagógico BNCC</button>
+    </footer>
+
+    <!-- MODAL 1: ESTUDAR (CONTEÚDOS BNCC 1º EM) -->
+    <div id="studyModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4 md:p-6">
+        <div class="codon-card w-full max-w-4xl rounded-2xl flex flex-col max-h-[90vh] border border-emerald-500/30 overflow-hidden shadow-2xl">
+            <div class="p-5 md:p-6 border-b border-slate-800 flex justify-between items-center bg-slate-950/80">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/40 flex items-center justify-center text-cyan-400 text-xl">
+                        <i class="fa-solid fa-book-bookmark"></i>
+                    </div>
+                    <div>
+                        <!-- AUMENTADO: text-lg md:text-xl -> text-xl md:text-2xl -->
+                        <h3 class="font-display font-extrabold text-xl md:text-2xl text-white">Guia de Estudos • CODEX BIOLÓGICO</h3>
+                        <!-- AUMENTADO: text-[11px] -> text-sm -->
+                        <p class="text-sm font-mono text-slate-400">Conteúdo Didático do 1º Ano do Ensino Médio (BNCC & ENEM)</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('studyModal')" class="w-10 h-10 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 flex items-center justify-center hover:text-white hover:border-emerald-500 transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1 p-2 bg-slate-950 border-b border-slate-800/80 text-sm font-mono">
+                <button onclick="switchStudyTab('tab-bioquimica')" id="btn-tab-bioquimica" class="study-tab-btn active py-3 px-3 rounded-lg flex items-center justify-center gap-2 font-bold transition text-emerald-400 bg-emerald-950/50 border border-emerald-500/30">
+                    <i class="fa-solid fa-flask-vial"></i> 1. Bioquímica
+                </button>
+                <button onclick="switchStudyTab('tab-citologia')" id="btn-tab-citologia" class="study-tab-btn py-3 px-3 rounded-lg flex items-center justify-center gap-2 font-bold transition text-slate-400 hover:text-white hover:bg-slate-900 border border-transparent">
+                    <i class="fa-solid fa-microscope"></i> 2. Citologia
+                </button>
+                <button onclick="switchStudyTab('tab-molecular')" id="btn-tab-molecular" class="study-tab-btn py-3 px-3 rounded-lg flex items-center justify-center gap-2 font-bold transition text-slate-400 hover:text-white hover:bg-slate-900 border border-transparent">
+                    <i class="fa-solid fa-dna"></i> 3. Genética
+                </button>
+                <button onclick="switchStudyTab('tab-ecologia')" id="btn-tab-ecologia" class="study-tab-btn py-3 px-3 rounded-lg flex items-center justify-center gap-2 font-bold transition text-slate-400 hover:text-white hover:bg-slate-900 border border-transparent">
+                    <i class="fa-solid fa-leaf"></i> 4. Ecologia
+                </button>
+            </div>
+
+            <!-- AUMENTADO: text-xs sm:text-sm -> text-sm md:text-base -->
+            <div class="p-5 md:p-6 overflow-y-auto space-y-4 flex-1 text-slate-300 text-sm md:text-base font-sans custom-scrollbar bg-slate-950/40">
+                
+                <div id="tab-bioquimica" class="study-tab-content space-y-4">
+                    <div class="p-4 bg-emerald-950/30 border border-emerald-500/30 rounded-xl text-emerald-300 text-sm">
+                        <i class="fa-solid fa-circle-info text-emerald-400 mr-2"></i>
+                        <strong>A Base da Vida:</strong> Entenda a composição química dos seres vivos através de explicações diretas e analogias do cotidiano.
+                    </div>
+
+                    <div class="border border-slate-800 rounded-xl bg-slate-900/60 overflow-hidden">
+                        <button onclick="toggleAccordion('acc-1')" class="w-full p-5 text-left font-bold text-white flex justify-between items-center hover:bg-slate-800/50 transition">
+                            <span class="flex items-center gap-3 text-emerald-400">
+                                <i class="fa-solid fa-droplet"></i> Água & Sais Minerais (Os Reguladores)
+                            </span>
+                            <i id="acc-1-icon" class="fa-solid fa-chevron-down text-slate-500 transition-transform"></i>
+                        </button>
+                        <div id="acc-1" class="hidden p-5 pt-0 border-t border-slate-800/60 space-y-3 text-slate-300">
+                            <div class="bg-slate-950 p-4 rounded-lg border-l-4 border-emerald-500 text-sm">
+                                <span class="text-emerald-400 font-bold">Analogia Prática:</span> A água é o sistema de refrigeração e transporte do corpo. Os sais minerais são como a fiação elétrica e as vigas de sustentação.
+                            </div>
+                            <ul class="list-disc pl-6 space-y-2 leading-relaxed text-sm md:text-base">
+                                <li><strong>Água:</strong> Solvente universal. Dissolve nutrientes e evita superaquecimento (alto calor específico).</li>
+                                <li><strong>Cálcio:</strong> Enrijece ossos e dentes e permite a contração muscular.</li>
+                                <li><strong>Ferro:</strong> Compõe a hemoglobina para transportar o oxigênio no sangue.</li>
+                                <li><strong>Sódio e Potássio:</strong> Conduzem impulsos elétricos nos neurônios.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="border border-slate-800 rounded-xl bg-slate-900/60 overflow-hidden">
+                        <button onclick="toggleAccordion('acc-2')" class="w-full p-5 text-left font-bold text-white flex justify-between items-center hover:bg-slate-800/50 transition">
+                            <span class="flex items-center gap-3 text-cyan-400">
+                                <i class="fa-solid fa-wheat-awn"></i> Carboidratos & Lipídios (Fontes de Energia)
+                            </span>
+                            <i id="acc-2-icon" class="fa-solid fa-chevron-down text-slate-500 transition-transform"></i>
+                        </button>
+                        <div id="acc-2" class="hidden p-5 pt-0 border-t border-slate-800/60 space-y-3 text-slate-300">
+                            <div class="bg-slate-950 p-4 rounded-lg border-l-4 border-cyan-500 text-sm">
+                                <span class="text-cyan-400 font-bold">Analogia Prática:</span> Carboidrato é dinheiro em espécie (energia rápida). Lipídio é a caderneta de poupança (energia guardada para emergências).
+                            </div>
+                            <div class="grid sm:grid-cols-2 gap-4 text-sm">
+                                <div class="p-4 bg-slate-950/80 rounded-lg border border-slate-800">
+                                    <h5 class="font-bold text-cyan-400 mb-2 text-base"><i class="fa-solid fa-bolt"></i> Carboidratos</h5>
+                                    <p class="text-slate-400 leading-relaxed">Açúcares e massas. A <strong>glicose</strong> gera energia imediata. O <strong>amido</strong> é a reserva das plantas e o <strong>glicogênio</strong> é a reserva dos animais.</p>
+                                </div>
+                                <div class="p-4 bg-slate-950/80 rounded-lg border border-slate-800">
+                                    <h5 class="font-bold text-amber-400 mb-2 text-base"><i class="fa-solid fa-shield-halved"></i> Lipídios</h5>
+                                    <p class="text-slate-400 leading-relaxed">Óleos e gorduras. Oferecem isolamento térmico, proteção contra impactos e formam as membranas das células.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border border-slate-800 rounded-xl bg-slate-900/60 overflow-hidden">
+                        <button onclick="toggleAccordion('acc-3')" class="w-full p-5 text-left font-bold text-white flex justify-between items-center hover:bg-slate-800/50 transition">
+                            <span class="flex items-center gap-3 text-violet-400">
+                                <i class="fa-solid fa-gears"></i> Proteínas & Enzimas (Os Construtores)
+                            </span>
+                            <i id="acc-3-icon" class="fa-solid fa-chevron-down text-slate-500 transition-transform"></i>
+                        </button>
+                        <div id="acc-3" class="hidden p-5 pt-0 border-t border-slate-800/60 space-y-3 text-slate-300">
+                            <p class="leading-relaxed text-sm md:text-base">
+                                As <strong>proteínas</strong> são formadas por blocos chamados <strong>aminoácidos</strong>. Formam músculos, cabelos, unhas e anticorpos.
+                            </p>
+                            <div class="p-4 bg-slate-950 rounded-lg border border-violet-500/30 text-sm space-y-2">
+                                <span class="font-bold text-violet-400 text-base"><i class="fa-solid fa-key"></i> Enzimas (Modelo Chave-Fechadura):</span>
+                                <p class="text-slate-400 leading-relaxed">Proteínas operárias que aceleram as reações químicas. Encaixam-se perfeitamente na molécula. Se a temperatura subir demais ou o pH mudar, a enzima entorta (<strong>desnatura</strong>) e perde a função!</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-5 rounded-xl bg-slate-900 border border-slate-800 space-y-3">
+                        <span class="text-xs font-mono text-emerald-400 uppercase font-bold tracking-widest"><i class="fa-solid fa-circle-question mr-1"></i> Desafio de Fixação</span>
+                        <p class="text-base font-semibold text-white">Qual carboidrato serve como reserva energética no fígado e nos músculos dos animais?</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+                            <button onclick="checkStudyAnswer(this, false, 'Incorreto! A celulose forma a parede vegetal.')" class="p-3 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 transition font-medium">Celulose</button>
+                            <button onclick="checkStudyAnswer(this, true, 'Correto! O glicogênio é a reserva energética animal.')" class="p-3 rounded-lg bg-slate-950 hover:bg-emerald-950 border border-slate-800 text-slate-300 transition font-medium">Glicogênio</button>
+                            <button onclick="checkStudyAnswer(this, false, 'Incorreto! O amido é a reserva das plantas.')" class="p-3 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 transition font-medium">Amido</button>
+                        </div>
+                        <div class="study-quiz-feedback text-sm font-mono mt-2 hidden"></div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: CITOLOGIA -->
+                <div id="tab-citologia" class="study-tab-content hidden space-y-4">
+                    <div class="p-4 bg-cyan-950/30 border border-cyan-500/30 rounded-xl text-cyan-300 text-sm">
+                        <i class="fa-solid fa-city text-cyan-400 mr-2"></i>
+                        <strong>A Célula como uma Cidade Industrial:</strong> Cada estrutura possui um papel especializado para manter a vida.
+                    </div>
+
+                    <div class="border border-slate-800 rounded-xl bg-slate-900/60 overflow-hidden">
+                        <button onclick="toggleAccordion('acc-4')" class="w-full p-5 text-left font-bold text-white flex justify-between items-center hover:bg-slate-800/50 transition">
+                            <span class="flex items-center gap-3 text-cyan-400">
+                                <i class="fa-solid fa-border-all"></i> Membrana Plasmática & Transportes
+                            </span>
+                            <i id="acc-4-icon" class="fa-solid fa-chevron-down text-slate-500 transition-transform"></i>
+                        </button>
+                        <div id="acc-4" class="hidden p-5 pt-0 border-t border-slate-800/60 space-y-3 text-slate-300 text-sm md:text-base">
+                            <p class="leading-relaxed">Controla a entrada e saída de nutrientes (<strong>Permeabilidade Seletiva</strong>).</p>
+                            <ul class="list-disc pl-6 space-y-2 leading-relaxed">
+                                <li><strong>Osmose (Passivo):</strong> A água passa naturalmente para o lado mais concentrado em sal/açúcar, sem gasto de energia.</li>
+                                <li><strong>Transporte Ativo:</strong> A célula gasta energia (ATP) para puxar substâncias contra o fluxo natural. Ex.: Bomba de Sódio e Potássio.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="border border-slate-800 rounded-xl bg-slate-900/60 overflow-hidden">
+                        <button onclick="toggleAccordion('acc-5')" class="w-full p-5 text-left font-bold text-white flex justify-between items-center hover:bg-slate-800/50 transition">
+                            <span class="flex items-center gap-3 text-emerald-400">
+                                <i class="fa-solid fa-industry"></i> Organelas Celulares (As Fábricas)
+                            </span>
+                            <i id="acc-5-icon" class="fa-solid fa-chevron-down text-slate-500 transition-transform"></i>
+                        </button>
+                        <div id="acc-5" class="hidden p-5 pt-0 border-t border-slate-800/60 space-y-3 text-sm">
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <div class="p-4 bg-slate-950 rounded-lg border border-slate-800">
+                                    <strong class="text-emerald-400 text-base">Ribossomos:</strong> <span class="text-slate-400">Impressoras 3D. Fabricam proteínas.</span>
+                                </div>
+                                <div class="p-4 bg-slate-950 rounded-lg border border-slate-800">
+                                    <strong class="text-cyan-400 text-base">Complexo de Golgi:</strong> <span class="text-slate-400">Centro de Correios. Empacota e despacha secreções.</span>
+                                </div>
+                                <div class="p-4 bg-slate-950 rounded-lg border border-slate-800">
+                                    <strong class="text-amber-400 text-base">Retículo Rugoso:</strong> <span class="text-slate-400">Linha de montagem de proteínas.</span>
+                                </div>
+                                <div class="p-4 bg-slate-950 rounded-lg border border-slate-800">
+                                    <strong class="text-violet-400 text-base">Lisossomos:</strong> <span class="text-slate-400">Esquadrão de reciclagem e digestão interna.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: GENÉTICA -->
+                <div id="tab-molecular" class="study-tab-content hidden space-y-4">
+                    <div class="p-4 bg-violet-950/30 border border-violet-500/30 rounded-xl text-violet-300 text-sm">
+                        <i class="fa-solid fa-code text-violet-400 mr-2"></i>
+                        <strong>O Código do Destino:</strong> Como o DNA armazena e transmite as instruções para construir a vida.
+                    </div>
+
+                    <div class="border border-slate-800 rounded-xl bg-slate-900/60 overflow-hidden">
+                        <button onclick="toggleAccordion('acc-7')" class="w-full p-5 text-left font-bold text-white flex justify-between items-center hover:bg-slate-800/50 transition">
+                            <span class="flex items-center gap-3 text-violet-400">
+                                <i class="fa-solid fa-dna"></i> DNA, RNA e a Regra do Pareamento
+                            </span>
+                            <i id="acc-7-icon" class="fa-solid fa-chevron-down text-slate-500 transition-transform"></i>
+                        </button>
+                        <div id="acc-7" class="hidden p-5 pt-0 border-t border-slate-800/60 space-y-3 text-sm md:text-base">
+                            <p class="leading-relaxed">O DNA é o livro mestre da célula com fita dupla de 4 bases nitrogenadas: <strong>Adenina (A)</strong>, <strong>Timina (T)</strong>, <strong>Citosina (C)</strong> e <strong>Guanina (G)</strong>.</p>
+                            <div class="p-4 bg-slate-950 font-mono text-emerald-400 rounded-lg border border-slate-800 text-center text-base font-bold tracking-wider">
+                                REGRA INVIOLÁVEL: [ A - T ] e [ C - G ]
+                            </div>
+                            <p class="text-slate-400 leading-relaxed">No RNA (fita simples), a base <strong>Timina (T)</strong> é substituída pela <strong>Uracila (U)</strong>.</p>
+                        </div>
+                    </div>
+
+                    <div class="border border-slate-800 rounded-xl bg-slate-900/60 overflow-hidden">
+                        <button onclick="toggleAccordion('acc-8')" class="w-full p-5 text-left font-bold text-white flex justify-between items-center hover:bg-slate-800/50 transition">
+                            <span class="flex items-center gap-3 text-emerald-400">
+                                <i class="fa-solid fa-spell-check"></i> O que é um CÓDON? (O Nome do Jogo!)
+                            </span>
+                            <i id="acc-8-icon" class="fa-solid fa-chevron-down text-slate-500 transition-transform"></i>
+                        </button>
+                        <div id="acc-8" class="hidden p-5 pt-0 border-t border-slate-800/60 space-y-3 text-sm">
+                            <div class="p-4 bg-slate-950 rounded-lg border-l-4 border-emerald-500">
+                                <strong class="text-emerald-400 text-base">CÓDON:</strong> <span class="text-slate-300">É uma trinca (sequência de 3 bases) no RNA Mensageiro.</span>
+                            </div>
+                            <p class="text-slate-300 leading-relaxed text-base">
+                                Cada trinca (ex: <code class="bg-slate-800 px-1.5 py-0.5 rounded text-cyan-300">AUG</code>) chama um aminoácido específico. O ribossomo lê os códons um a um para encadear a proteína perfeita!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: ECOLOGIA -->
+                <div id="tab-ecologia" class="study-tab-content hidden space-y-4">
+                    <div class="p-4 bg-emerald-950/30 border border-emerald-500/30 rounded-xl text-emerald-300 text-sm">
+                        <i class="fa-solid fa-tree text-emerald-400 mr-2"></i>
+                        <strong>A Teia da Vida:</strong> As conexões essenciais entre as espécies e o meio ambiente.
+                    </div>
+
+                    <div class="border border-slate-800 rounded-xl bg-slate-900/60 p-5 space-y-3 text-sm md:text-base">
+                        <strong class="text-emerald-400 text-lg">Cadeia & Teia Alimentar</strong>
+                        <p class="text-slate-300 leading-relaxed">
+                            Produtores (Plantas) captam a luz solar &rarr; Consumidores (Herbívoros e Carnívoros) &rarr; Decompositores (Fungos e Bactérias) reciclam a matéria. A energia sempre diminui a cada nível trófico!
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="p-5 border-t border-slate-800 bg-slate-950/90 flex justify-between items-center">
+                <span class="text-sm font-mono text-slate-500">Codon • Guia Didático 1º EM</span>
+                <button onclick="closeModal('studyModal')" class="py-3 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-sm uppercase tracking-wider transition">
+                    Entendido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: BADGES & CONQUISTAS -->
+    <div id="badgesModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4 md:p-6">
+        <div class="codon-card w-full max-w-2xl rounded-2xl p-6 border border-amber-500/30">
+            <div class="flex justify-between items-center mb-6 border-b border-slate-800 pb-4">
+                <div>
+                    <h3 class="font-display font-extrabold text-xl md:text-2xl text-white flex items-center gap-2">
+                        <i class="fa-solid fa-award text-amber-400"></i> Galeria de Selos & Conquistas
+                    </h3>
+                    <p class="text-sm text-slate-400 font-mono mt-1">Complete objetivos para desbloquear insígnias de biólogo!</p>
+                </div>
+                <button onclick="closeModal('badgesModal')" class="w-10 h-10 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 flex items-center justify-center hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div id="badgesGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                <!-- Dynamic Badges loaded by JS -->
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-800 text-center">
+                <button onclick="closeModal('badgesModal')" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-sm uppercase tracking-wider transition">
+                    Fechar Galeria
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: SOBRE NÓS -->
+    <div id="aboutModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="codon-card w-full max-w-md rounded-2xl p-6 text-center border border-emerald-500/30 shadow-2xl">
+            <div class="w-16 h-16 rounded-xl bg-emerald-500/10 border border-emerald-500/40 text-emerald-400 text-3xl flex items-center justify-center mx-auto mb-4">
+                <i class="fa-solid fa-dna"></i>
+            </div>
+            <h3 class="font-display font-extrabold text-2xl text-white mb-3">Codon: O Código da Vida</h3>
+            
+            <p class="text-sm text-slate-300 mb-5 leading-relaxed font-sans">
+                Desenvolvido por estudantes do 1º ano do Ensino Médio matriculados no curso de Programador de Jogos Digitais, este protótipo gamificado foi projetado estritamente para fins educacionais. Nosso objetivo é unir tecnologia e design de jogos para transformar o aprendizado de Biologia de forma interativa e engajadora.
+            </p>
+            
+            <div class="p-4 bg-slate-950/90 rounded-xl border border-slate-800 text-sm text-slate-400 mb-6 font-mono text-left space-y-2">
+                <p><span class="text-emerald-400 font-semibold">Público-Alvo:</span> Estudantes do 1º Ano EM</p>
+                <p><span class="text-cyan-400 font-semibold">Abordagem:</span> Aprendizagem ativa e gamificação de conceitos</p>
+                <p><span class="text-amber-400 font-semibold">Currículo:</span> Bioquímica, Citologia, Genética e Ecologia</p>
+            </div>
+            <button onclick="closeModal('aboutModal')" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-sm uppercase tracking-wider transition">
+                Fechar
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL 4: PERFIL DO ESTUDANTE -->
+    <div id="profileModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="codon-card w-full max-w-md rounded-2xl p-6 border border-emerald-500/30">
+            <div class="flex justify-between items-center mb-6 border-b border-slate-800 pb-4">
+                <h3 class="font-display font-bold text-xl text-white flex items-center gap-2">
+                    <i class="fa-solid fa-user-gear text-emerald-400"></i> Perfil do Estudante
+                </h3>
+                <button onclick="closeModal('profileModal')" class="w-10 h-10 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 flex items-center justify-center hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="space-y-5 text-sm font-sans">
+                <div>
+                    <label class="block text-slate-300 font-semibold mb-2 text-base">Nome / Apelido no Jogo:</label>
+                    <input type="text" id="inputPlayerName" placeholder="Ex: Biólogo Curioso" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition font-mono text-base" />
+                </div>
+
+                <div>
+                    <label class="block text-slate-300 font-semibold mb-3 text-base">Selecione seu Avatar Biológico:</label>
+                    <div class="grid grid-cols-5 gap-3">
+                        <button type="button" onclick="selectAvatar('microscope')" id="avatar-btn-microscope" class="avatar-opt-btn p-4 rounded-xl bg-slate-950 border border-emerald-500 text-center transition flex flex-col items-center gap-2">
+                            <i class="fa-solid fa-microscope text-xl text-emerald-400"></i>
+                        </button>
+                        <button type="button" onclick="selectAvatar('dna')" id="avatar-btn-dna" class="avatar-opt-btn p-4 rounded-xl bg-slate-950 border border-slate-800 text-center transition flex flex-col items-center gap-2">
+                            <i class="fa-solid fa-dna text-xl text-cyan-400"></i>
+                        </button>
+                        <button type="button" onclick="selectAvatar('flask')" id="avatar-btn-flask" class="avatar-opt-btn p-4 rounded-xl bg-slate-950 border border-slate-800 text-center transition flex flex-col items-center gap-2">
+                            <i class="fa-solid fa-flask text-xl text-amber-400"></i>
+                        </button>
+                        <button type="button" onclick="selectAvatar('atom')" id="avatar-btn-atom" class="avatar-opt-btn p-4 rounded-xl bg-slate-950 border border-slate-800 text-center transition flex flex-col items-center gap-2">
+                            <i class="fa-solid fa-atom text-xl text-violet-400"></i>
+                        </button>
+                        <button type="button" onclick="selectAvatar('leaf')" id="avatar-btn-leaf" class="avatar-opt-btn p-4 rounded-xl bg-slate-950 border border-slate-800 text-center transition flex flex-col items-center gap-2">
+                            <i class="fa-solid fa-leaf text-xl text-emerald-300"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-4">
+                    <button onclick="saveProfile()" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-sm uppercase tracking-wider transition">
+                        Salvar Alterações
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 5: CONFIGURAÇÕES -->
+    <div id="settingsModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="codon-card w-full max-w-md rounded-2xl p-6">
+            <div class="flex justify-between items-center mb-6 border-b border-slate-800 pb-4">
+                <h3 class="font-display font-bold text-xl text-white flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-slate-400"></i> Configurações
+                </h3>
+                <button onclick="closeModal('settingsModal')" class="w-10 h-10 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 flex items-center justify-center hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="space-y-5 text-sm font-sans">
+                <div class="flex justify-between items-center p-4 bg-slate-950 rounded-xl border border-slate-800">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-volume-high text-emerald-400 text-lg"></i>
+                        <span class="text-white font-medium text-base">Efeitos Sonoros</span>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="soundToggle" checked onchange="toggleSound(this.checked)" class="sr-only peer">
+                        <div class="w-12 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                    </label>
+                </div>
+
+                <button onclick="resetGameProgress()" class="w-full py-3.5 rounded-xl border border-rose-500/40 text-rose-400 hover:bg-rose-500/10 font-bold text-sm uppercase tracking-wider transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-rotate-left"></i> Reiniciar Progresso do Jogo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // WEB AUDIO API SYNTHESIZER
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.linearRampToValueAtTime(0.01, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.1);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.linearRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.setValueAtTime(165, now + 0.12);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.linearRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'levelComplete') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.setValueAtTime(554.37, now + 0.1);
+                    osc.frequency.setValueAtTime(659.25, now + 0.2);
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.linearRampToValueAtTime(0.01, now + 0.4);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                }
+            } catch (e) {
+                console.log("Audio not supported or blocked");
+            }
+        }
+
+        function toggleSound(enabled) {
+            soundEnabled = enabled;
+        }
+
+        // BACKGROUND CELLULAR CANVAS ANIMATION (COM SUPORTE A ALTA RESOLUÇÃO / DPR)
+        const canvas = document.getElementById('bioCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            // Obter a densidade de pixels do dispositivo (ex: 2 para telas Retina/Smartphones modernos)
+            const dpr = window.devicePixelRatio || 1;
+            
+            // Definir o tamanho real do canvas multiplicado pelo DPR para alta resolução
+            canvas.width = window.innerWidth * dpr;
+            canvas.height = window.innerHeight * dpr;
+            
+            // Definir o tamanho visível via CSS
+            canvas.style.width = window.innerWidth + 'px';
+            canvas.style.height = window.innerHeight + 'px';
+            
+            // Escalar o contexto para que as coordenadas de desenho continuem funcionando normalmente
+            ctx.scale(dpr, dpr);
+            
+            initParticles();
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * window.innerWidth;
+                this.y = Math.random() * window.innerHeight;
+                this.radius = Math.random() * 2.5 + 1.5; // Levemente aumentado para visibilidade
+                this.vx = (Math.random() - 0.5) * 0.4;
+                this.vy = (Math.random() - 0.5) * 0.4;
+                this.alpha = Math.random() * 0.5 + 0.2;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x < 0 || this.x > window.innerWidth) this.vx *= -1;
+                if (this.y < 0 || this.y > window.innerHeight) this.vy *= -1;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(16, 185, 129, ${this.alpha})`;
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = Math.min(Math.floor(window.innerWidth / 25), 45);
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateCanvas() {
+            ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < 120) { // Distância de conexão levemente aumentada
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(16, 185, 129, ${0.15 * (1 - dist / 120)})`;
+                        ctx.lineWidth = 1; // Linha levemente mais grossa para telas de alta resolução
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateCanvas);
+        }
+
+        // GAME STATE & QUESTION BANK
+        let player = {
+            name: 'Estudante',
+            avatar: 'microscope',
+            xp: 0,
+            level: 1,
+            badges: []
+        };
+
+        const badgesData = [
+            { id: 'first_step', name: 'Primeira Trinca', desc: 'Conclua seu primeiro módulo biológico.', icon: 'fa-star text-amber-400' },
+            { id: 'bio_master', name: 'Mestre da Bioquímica', desc: 'Vença o Módulo 1 de Bioquímica.', icon: 'fa-flask text-emerald-400' },
+            { id: 'cell_pro', name: 'Citológo Experiente', desc: 'Vença o Módulo 2 de Citologia.', icon: 'fa-microscope text-cyan-400' },
+            { id: 'codon_hacker', name: 'Decodificador de RNA', desc: 'Acerte o desafio do Módulo de Códons.', icon: 'fa-dna text-violet-400' },
+            { id: 'eco_guardian', name: 'Guardião da Teia', desc: 'Vença o Módulo de Ecologia.', icon: 'fa-leaf text-emerald-300' },
+            { id: 'perfect_run', name: 'Célula Perfeita', desc: 'Termine um módulo com 100% de ATP.', icon: 'fa-bolt text-amber-300' }
+        ];
+
+        const questionBank = {
+            1: [
+                {
+                    type: 'multiple_choice',
+                    topic: 'Bioquímica - Água',
+                    text: 'A água é essencial para os seres vivos. Qual propriedade permite que os animais regulem sua temperatura corporal através do suor?',
+                    options: [
+                        'Baixa capacidade de dissolver sais',
+                        'Alto calor específico e de vaporização',
+                        'Inabilidade de formar pontes de hidrogênio',
+                        'Alta densidade quando congelada'
+                    ],
+                    correctIdx: 1,
+                    explanation: 'O alto calor específico faz com que a água absorva muito calor antes de evaporar, resfriando a superfície da pele eficientemente (conforme visto no Guia de Estudos).'
+                },
+                {
+                    type: 'fill_blank',
+                    topic: 'Bioquímica - Carboidratos',
+                    text: 'O {0} é a reserva energética rápida nos animais (guardado no fígado), enquanto o {1} cumpre a mesma função de reserva nas plantas.',
+                    blanks: ['Glicogênio', 'Amido'],
+                    options: ['Amido', 'Glicogênio', 'Celulose', 'Quitina'],
+                    explanation: 'Carboidratos são fontes de energia. Glicogênio é a reserva animal e o amido é a reserva vegetal.'
+                },
+                {
+                    type: 'true_false',
+                    topic: 'Bioquímica - Enzimas',
+                    text: 'As enzimas funcionam no modelo "Chave-Fechadura". Se a temperatura subir muito, a enzima desnatura e perde sua função, parando de funcionar.',
+                    correct: true,
+                    explanation: 'Correto! Temperaturas extremas ou mudanças de pH alteram a forma tridimensional da enzima (desnaturação), impedindo o encaixe perfeito.'
+                },
+                {
+                    type: 'sequence',
+                    topic: 'Bioquímica - Sais Minerais',
+                    text: 'Relacione corretamente os sais minerais em ordem de função: 1. Ossos/Dentes, 2. Sangue (Hemoglobina), 3. Impulsos Nervosos.',
+                    targetSequence: ['Cálcio', 'Ferro', 'Sódio e Potássio'],
+                    options: ['Ferro', 'Sódio e Potássio', 'Cálcio'],
+                    explanation: 'O Cálcio enrijece os ossos. O Ferro forma a hemoglobina para transportar oxigênio. Sódio e Potássio conduzem a eletricidade nos neurônios.'
+                }
+            ],
+            2: [
+                {
+                    type: 'sequence',
+                    topic: 'Citologia - Organelas',
+                    text: 'Cada organela é uma "fábrica". Qual a ordem correta para a criação e envio de uma proteína: 1. Fabrica a proteína, 2. Empacota e Despacha.',
+                    targetSequence: ['Ribossomos', 'Complexo de Golgi'],
+                    options: ['Complexo de Golgi', 'Lisossomos', 'Ribossomos'],
+                    explanation: 'Os Ribossomos são as "impressoras 3D" que fabricam a proteína. O Complexo de Golgi atua como o "Correio", empacotando e despachando para fora da célula.'
+                },
+                {
+                    type: 'true_false',
+                    topic: 'Citologia - Membrana',
+                    text: 'A Osmose é um tipo de transporte ativo onde a célula gasta muita energia (ATP) para empurrar a água contra o gradiente de concentração.',
+                    correct: false,
+                    explanation: 'Falso! A Osmose é um transporte PASSIVO, ocorrendo de forma natural, sem gasto de energia (ATP), em direção ao meio mais concentrado.'
+                },
+                {
+                    type: 'multiple_choice',
+                    topic: 'Citologia - Mitocôndrias',
+                    text: 'Qual organela celular é conhecida como a "usina de energia" da célula por realizar a respiração celular e sintetizar ATP?',
+                    options: ['Retículo Rugoso', 'Complexo de Golgi', 'Mitocôndria', 'Lisossomo'],
+                    correctIdx: 2,
+                    explanation: 'A mitocôndria processa a glicose e o oxigênio para gerar ATP, a moeda energética das células.'
+                }
+            ],
+            3: [
+                {
+                    type: 'codon_match',
+                    topic: 'Genética - Transcrição',
+                    text: 'Traduza a fita de DNA mestre em uma fita complementar de RNA Mensageiro!',
+                    dnaStrand: 'A-T-G-C',
+                    options: ['U-A-C-G', 'T-A-C-G', 'A-U-G-C', 'C-G-U-A'],
+                    correctIdx: 0,
+                    explanation: 'No RNA, a Adenina (A) emparelha com Uracila (U), Timina (T) com Adenina (A), Citosina (C) com Guanina (G) e Guanina (G) com Citosina (C).'
+                },
+                {
+                    type: 'fill_blank',
+                    topic: 'Genética - Estrutura',
+                    text: 'O DNA possui fita dupla e contém Timina. O {0} possui fita simples e, no lugar da Timina, utiliza a base nitrogenada {1}.',
+                    blanks: ['RNA', 'Uracila'],
+                    options: ['RNA', 'Proteína', 'Citosina', 'Uracila'],
+                    explanation: 'O RNA é fita simples e substitui a Timina (T) pela Uracila (U).'
+                },
+                {
+                    type: 'multiple_choice',
+                    topic: 'Genética - Tradução',
+                    text: 'O que é um CÓDON no contexto da biologia molecular?',
+                    options: [
+                        'Uma trinca (3 bases) no RNAm que codifica um aminoácido',
+                        'Uma proteína pronta para consumo celular',
+                        'Uma enzima que destrói o DNA com erros',
+                        'O formato em dupla hélice do núcleo'
+                    ],
+                    correctIdx: 0,
+                    explanation: 'Cada trinca de três bases no RNAm é chamada de códon e atrai um aminoácido específico durante a síntese proteica no ribossomo.'
+                }
+            ],
+            4: [
+                {
+                    type: 'sequence',
+                    topic: 'Ecologia - Cadeias',
+                    text: 'Construa uma cadeia alimentar correta, organizando os organismos de acordo com o fluxo de energia (do início ao fim).',
+                    targetSequence: ['Produtor (Planta)', 'Consumidor Primário (Herbívoro)', 'Consumidor Secundário (Carnívoro)', 'Decompositor (Fungo)'],
+                    options: ['Consumidor Primário (Herbívoro)', 'Decompositor (Fungo)', 'Produtor (Planta)', 'Consumidor Secundário (Carnívoro)'],
+                    explanation: 'A energia entra pelos Produtores (sol), passa aos Herbívoros, depois aos Carnívoros e termina nos Decompositores que reciclam a matéria.'
+                },
+                {
+                    type: 'true_false',
+                    topic: 'Ecologia - Fluxo de Energia',
+                    text: 'Em uma teia alimentar, a quantidade de energia disponível AUMENTA a cada nível trófico. O consumidor de topo tem mais energia que a planta.',
+                    correct: false,
+                    explanation: 'Falso! A energia sempre DIMINUI a cada nível trófico, pois grande parte é perdida como calor e processos metabólicos ao longo da cadeia.'
+                },
+                {
+                    type: 'multiple_choice',
+                    topic: 'Ecologia - Reciclagem',
+                    text: 'Qual grupo de organismos é o responsável exclusivo por reciclar a matéria orgânica morta e devolvê-la ao solo em forma inorgânica?',
+                    options: ['Consumidores Primários', 'Decompositores (Fungos/Bactérias)', 'Produtores Autótrofos', 'Predadores de Topo'],
+                    correctIdx: 1,
+                    explanation: 'Os decompositores (fungos e bactérias) fecham o ciclo da matéria transformando restos em minerais para as plantas.'
+                }
+            ]
+        };
+
+        // GAME PLAY MECHANICS
+        let currentModule = 1;
+        let currentQuestionIndex = 0;
+        let activeQuestions = [];
+        let score = 0;
+        let atpEnergy = 100;
+
+        let currentBlanksState = [];
+        let currentSequenceState = [];
+
+        function showScreen(screenId) {
+            playSound('click');
+            document.getElementById('screenMainMenu').classList.add('hidden');
+            document.getElementById('screenLevelSelect').classList.add('hidden');
+            document.getElementById('screenGameplay').classList.add('hidden');
+
+            if (screenId === 'mainMenu') document.getElementById('screenMainMenu').classList.remove('hidden');
+            if (screenId === 'levelSelect') document.getElementById('screenLevelSelect').classList.remove('hidden');
+            if (screenId === 'gameplay') document.getElementById('screenGameplay').classList.remove('hidden');
+        }
+
+        function startLevel(moduleNum) {
+            currentModule = moduleNum;
+            currentQuestionIndex = 0;
+            score = 0;
+            atpEnergy = 100;
+            activeQuestions = questionBank[moduleNum] || questionBank[1];
+
+            document.getElementById('gameModuleTitle').innerText = `Módulo ${moduleNum}: Biologia BNCC`;
+            document.getElementById('gameScoreMeter').innerText = score;
+            document.getElementById('gameAtpMeter').innerText = atpEnergy + '%';
+
+            showScreen('gameplay');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = activeQuestions[currentQuestionIndex];
+            
+            currentBlanksState = [];
+            currentSequenceState = [];
+            
+            document.getElementById('gameQuestionCounter').innerText = `Questão ${currentQuestionIndex + 1} de ${activeQuestions.length}`;
+            document.getElementById('gameFeedbackBox').classList.add('hidden');
+            
+            const container = document.getElementById('dynamicGameContent');
+            // AUMENTADO: text-lg md:text-xl -> text-xl md:text-2xl para o título da pergunta
+            container.innerHTML = `
+                <div class="space-y-3 mb-5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 text-xs font-mono">
+                        <i class="fa-solid ${getTypeIcon(q.type)} text-emerald-400"></i> 
+                        <span>${q.topic}</span>
+                        <span class="ml-2 px-2 rounded bg-emerald-500/20 text-emerald-300">${getTypeLabel(q.type)}</span>
+                    </div>
+                    <h3 class="font-display font-bold text-xl md:text-2xl text-white leading-snug">
+                        ${q.type === 'fill_blank' ? renderBlanksText(q.text, currentBlanksState) : q.text}
+                    </h3>
+                </div>
+                <div id="gameInteractionArea"></div>
+            `;
+
+            const interactionArea = document.getElementById('gameInteractionArea');
+
+            if (q.type === 'multiple_choice' || q.type === 'codon_match') {
+                
+                if(q.type === 'codon_match') {
+                    interactionArea.innerHTML = `
+                        <div class="mb-5 p-4 bg-slate-900 rounded-xl font-mono text-2xl font-extrabold tracking-widest text-amber-400 border border-slate-800 text-center">
+                            DNA: <span class="tracking-[0.3em]">${q.dnaStrand}</span>
+                        </div>
+                    `;
+                }
+
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-1 gap-3 font-sans';
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    // AUMENTADO: text-xs sm:text-sm -> text-sm md:text-base, e padding maior
+                    btn.className = 'w-full p-4 md:p-5 rounded-xl codon-card text-left text-sm md:text-base text-slate-200 hover:border-emerald-400 hover:text-white transition flex items-center justify-between group disabled:opacity-50 disabled:cursor-not-allowed';
+                    btn.innerHTML = `
+                        <span class="flex items-center gap-4">
+                            <span class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-emerald-400 flex items-center justify-center font-mono font-bold text-sm">${String.fromCharCode(65 + idx)}</span>
+                            <span class="${q.type==='codon_match' ? 'font-mono text-lg font-bold tracking-[0.2em] text-cyan-300' : ''}">${opt}</span>
+                        </span>
+                    `;
+                    btn.onclick = () => validateAnswer(idx === q.correctIdx, btn);
+                    grid.appendChild(btn);
+                });
+                interactionArea.appendChild(grid);
+
+            } else if (q.type === 'true_false') {
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-2 gap-4';
+                
+                const btnTrue = document.createElement('button');
+                // AUMENTADO: padding e tamanho do ícone/texto
+                btnTrue.className = 'p-6 rounded-xl border border-emerald-500/40 bg-emerald-950/20 hover:bg-emerald-900/50 text-emerald-400 font-bold flex flex-col items-center gap-3 transition disabled:opacity-50';
+                btnTrue.innerHTML = '<i class="fa-solid fa-check-circle text-4xl"></i> <span class="text-lg">VERDADEIRO</span>';
+                btnTrue.onclick = () => validateAnswer(q.correct === true, btnTrue);
+                
+                const btnFalse = document.createElement('button');
+                btnFalse.className = 'p-6 rounded-xl border border-rose-500/40 bg-rose-950/20 hover:bg-rose-900/50 text-rose-400 font-bold flex flex-col items-center gap-3 transition disabled:opacity-50';
+                btnFalse.innerHTML = '<i class="fa-solid fa-times-circle text-4xl"></i> <span class="text-lg">FALSO</span>';
+                btnFalse.onclick = () => validateAnswer(q.correct === false, btnFalse);
+
+                grid.appendChild(btnTrue);
+                grid.appendChild(btnFalse);
+                interactionArea.appendChild(grid);
+
+            } else if (q.type === 'fill_blank') {
+                const wordsGrid = document.createElement('div');
+                wordsGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4';
+                
+                q.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = 'p-4 rounded-xl border border-cyan-500/30 bg-cyan-950/20 hover:bg-cyan-900/40 text-cyan-300 text-base font-bold transition disabled:opacity-20';
+                    btn.innerText = opt;
+                    btn.onclick = () => handleFillBlankInteraction(opt, btn, q);
+                    wordsGrid.appendChild(btn);
+                });
+                
+                const resetBtn = document.createElement('button');
+                resetBtn.className = 'mt-5 text-sm font-mono text-slate-400 hover:text-white flex items-center gap-2';
+                resetBtn.innerHTML = '<i class="fa-solid fa-rotate-left"></i> Limpar escolhas';
+                resetBtn.onclick = () => loadQuestion();
+
+                interactionArea.appendChild(wordsGrid);
+                interactionArea.appendChild(resetBtn);
+
+            } else if (q.type === 'sequence') {
+                const seqContainer = document.createElement('div');
+                seqContainer.className = 'space-y-4';
+
+                const displayArea = document.createElement('div');
+                displayArea.id = 'sequenceDisplayArea';
+                displayArea.className = 'min-h-[70px] p-4 rounded-xl bg-slate-900 border-2 border-dashed border-slate-700 flex flex-wrap gap-2 items-center justify-center';
+                displayArea.innerHTML = '<span class="text-sm text-slate-500 font-mono">Toque nos itens abaixo na ordem correta</span>';
+
+                const optionsGrid = document.createElement('div');
+                optionsGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+                
+                q.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = 'p-4 rounded-xl border border-violet-500/30 bg-violet-950/20 hover:bg-violet-900/50 text-violet-300 text-sm md:text-base font-bold transition flex items-center justify-between disabled:opacity-0 disabled:pointer-events-none';
+                    btn.innerHTML = `<span>${opt}</span> <i class="fa-solid fa-arrow-up"></i>`;
+                    btn.onclick = () => handleSequenceInteraction(opt, btn, q, displayArea);
+                    optionsGrid.appendChild(btn);
+                });
+
+                const resetBtn = document.createElement('button');
+                resetBtn.className = 'mt-4 text-sm font-mono text-slate-400 hover:text-white flex items-center gap-2';
+                resetBtn.innerHTML = '<i class="fa-solid fa-rotate-left"></i> Recomeçar ordem';
+                resetBtn.onclick = () => loadQuestion();
+
+                seqContainer.appendChild(displayArea);
+                seqContainer.appendChild(optionsGrid);
+                seqContainer.appendChild(resetBtn);
+                interactionArea.appendChild(seqContainer);
+            }
+        }
+
+        function getTypeIcon(type) {
+            switch(type) {
+                case 'multiple_choice': return 'fa-list-ul';
+                case 'true_false': return 'fa-scale-balanced';
+                case 'fill_blank': return 'fa-pen-to-square';
+                case 'sequence': return 'fa-arrow-down-a-z';
+                case 'codon_match': return 'fa-dna';
+                default: return 'fa-microscope';
+            }
+        }
+
+        function getTypeLabel(type) {
+            switch(type) {
+                case 'multiple_choice': return 'MÚLTIPLA ESCOLHA';
+                case 'true_false': return 'V OU F';
+                case 'fill_blank': return 'COMPLETE A LACUNA';
+                case 'sequence': return 'ORDENE';
+                case 'codon_match': return 'TRADUÇÃO RNA';
+                default: return 'QUESTÃO';
+            }
+        }
+
+        function renderBlanksText(text, currentAnswers) {
+            let renderedText = text;
+            for(let i = 0; i < 5; i++) {
+                if (renderedText.includes(`{${i}}`)) {
+                    const val = currentAnswers[i] ? 
+                        `<span class="text-cyan-400 border-b-2 border-cyan-400 px-2 font-bold">${currentAnswers[i]}</span>` : 
+                        `<span class="text-slate-500 border-b-2 border-slate-600 px-6">___</span>`;
+                    renderedText = renderedText.replace(`{${i}}`, val);
+                }
+            }
+            return renderedText;
+        }
+
+        function handleFillBlankInteraction(word, btnEl, q) {
+            playSound('click');
+            btnEl.disabled = true;
+            currentBlanksState.push(word);
+            
+            const titleEl = document.querySelector('#dynamicGameContent h3');
+            titleEl.innerHTML = renderBlanksText(q.text, currentBlanksState);
+
+            if (currentBlanksState.length === q.blanks.length) {
+                let isCorrect = true;
+                for(let i=0; i < q.blanks.length; i++) {
+                    if (currentBlanksState[i] !== q.blanks[i]) isCorrect = false;
+                }
+                validateAnswer(isCorrect, null);
+            }
+        }
+
+        function handleSequenceInteraction(word, btnEl, q, displayArea) {
+            playSound('click');
+            btnEl.disabled = true;
+            currentSequenceState.push(word);
+
+            if (currentSequenceState.length === 1) displayArea.innerHTML = '';
+            
+            const badge = document.createElement('div');
+            badge.className = 'px-4 py-2 rounded-lg bg-violet-500/20 border border-violet-500/50 text-violet-300 text-sm font-bold flex items-center gap-2 animate-bio-glow';
+            badge.innerHTML = `<span class="bg-violet-950 text-xs w-5 h-5 flex items-center justify-center rounded-full">${currentSequenceState.length}</span> ${word}`;
+            displayArea.appendChild(badge);
+
+            if (currentSequenceState.length === q.targetSequence.length) {
+                let isCorrect = JSON.stringify(currentSequenceState) === JSON.stringify(q.targetSequence);
+                validateAnswer(isCorrect, null);
+            }
+        }
+
+        function validateAnswer(isCorrect, clickedBtn) {
+            const allBtns = document.querySelectorAll('#gameInteractionArea button');
+            allBtns.forEach(b => b.disabled = true);
+
+            const q = activeQuestions[currentQuestionIndex];
+            const feedbackBox = document.getElementById('gameFeedbackBox');
+            const feedbackTitle = document.getElementById('gameFeedbackTitle');
+            const feedbackText = document.getElementById('gameFeedbackText');
+
+            feedbackBox.classList.remove('hidden', 'bg-emerald-950/80', 'border-emerald-500/50', 'bg-rose-950/80', 'border-rose-500/50');
+
+            if (isCorrect) {
+                playSound('correct');
+                score += 100;
+                addXp(40);
+                if(clickedBtn) clickedBtn.classList.add('border-emerald-500', 'bg-emerald-900/30');
+                
+                feedbackBox.classList.add('bg-emerald-950/80', 'border-emerald-500/50');
+                feedbackTitle.className = 'font-bold flex items-center gap-2 text-base text-emerald-400';
+                feedbackTitle.innerHTML = '<i class="fa-solid fa-circle-check text-xl"></i> Resposta Correta! (+100 Pontos)';
+            } else {
+                playSound('wrong');
+                atpEnergy = Math.max(0, atpEnergy - 25);
+                if(clickedBtn) clickedBtn.classList.add('border-rose-500', 'bg-rose-900/30');
+
+                feedbackBox.classList.add('bg-rose-950/80', 'border-rose-500/50');
+                feedbackTitle.className = 'font-bold flex items-center gap-2 text-base text-rose-400';
+                feedbackTitle.innerHTML = '<i class="fa-solid fa-circle-xmark text-xl"></i> Resposta Incorreta (-25% ATP)';
+                
+                if (q.type === 'sequence') {
+                    feedbackText.innerHTML = `<span class="block mb-2 text-rose-300 font-mono text-xs">Ordem correta: ${q.targetSequence.join(' ➔ ')}</span>`;
+                } else if (q.type === 'fill_blank') {
+                    feedbackText.innerHTML = `<span class="block mb-2 text-rose-300 font-mono text-xs">Palavras corretas: ${q.blanks.join(', ')}</span>`;
+                } else {
+                    feedbackText.innerHTML = '';
+                }
+            }
+
+            document.getElementById('gameScoreMeter').innerText = score;
+            document.getElementById('gameAtpMeter').innerText = atpEnergy + '%';
+
+            feedbackText.innerHTML += q.explanation;
+            
+            const btnNext = document.getElementById('btnNextQuestion');
+            if (currentQuestionIndex === activeQuestions.length - 1) {
+                btnNext.innerHTML = 'Finalizar Módulo <i class="fa-solid fa-flag-checkered"></i>';
+            } else {
+                btnNext.innerHTML = 'Próxima Questão <i class="fa-solid fa-chevron-right"></i>';
+            }
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            currentQuestionIndex++;
+            if (currentQuestionIndex < activeQuestions.length) {
+                loadQuestion();
+            } else {
+                finishLevel();
+            }
+        }
+
+        function finishLevel() {
+            playSound('levelComplete');
+            unlockBadge('first_step');
+
+            if (currentModule === 1) unlockBadge('bio_master');
+            if (currentModule === 2) unlockBadge('cell_pro');
+            if (currentModule === 3) unlockBadge('codon_hacker');
+            if (currentModule === 4) unlockBadge('eco_guardian');
+            if (atpEnergy === 100) unlockBadge('perfect_run');
+
+            addXp(100);
+
+            // Nota: O modal de alerta de fim de jogo não estava no HTML original, 
+            // mas a lógica chamava 'gameAlertModal'. Mantive a navegação para levelSelect.
+            showScreen('levelSelect');
+        }
+
+        function addXp(amount) {
+            player.xp += amount;
+            const requiredXp = player.level * 100;
+
+            if (player.xp >= requiredXp) {
+                player.xp -= requiredXp;
+                player.level++;
+            }
+
+            updatePlayerUI();
+            saveProfileData();
+        }
+
+        function unlockBadge(badgeId) {
+            if (!player.badges.includes(badgeId)) {
+                player.badges.push(badgeId);
+                saveProfileData();
+                renderBadges();
+            }
+        }
+
+        function renderBadges() {
+            const grid = document.getElementById('badgesGrid');
+            if (!grid) return;
+
+            grid.innerHTML = badgesData.map(b => {
+                const unlocked = player.badges.includes(b.id);
+                return `
+                    <div class="p-4 rounded-xl codon-card border ${unlocked ? 'border-amber-500/40 bg-amber-950/20' : 'border-slate-800 opacity-50'} text-center space-y-2">
+                        <div class="text-3xl mb-1"><i class="fa-solid ${b.icon}"></i></div>
+                        <h5 class="font-bold text-sm text-white">${b.name}</h5>
+                        <p class="text-xs text-slate-400 leading-tight">${b.desc}</p>
+                        <span class="inline-block mt-2 text-[11px] font-mono px-2 py-1 rounded ${unlocked ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-900 text-slate-600'}">
+                            ${unlocked ? 'Desbloqueado' : 'Bloqueado'}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('headerBadgeCount').innerText = `${player.badges.length}/${badgesData.length}`;
+        }
+
+        function updatePlayerUI() {
+            document.getElementById('playerName').innerText = player.name;
+            document.getElementById('playerLevel').innerText = player.level;
+
+            const requiredXp = player.level * 100;
+            const pct = Math.min(100, Math.floor((player.xp / requiredXp) * 100));
+            document.getElementById('playerXpBar').style.width = pct + '%';
+        }
+
+        function saveProfileData() {
+            localStorage.setItem('codon_player', JSON.stringify(player));
+        }
+
+        function loadProfileData() {
+            const saved = localStorage.getItem('codon_player');
+            if (saved) {
+                try {
+                    player = JSON.parse(saved);
+                } catch(e) {}
+            }
+            updatePlayerUI();
+            renderBadges();
+        }
+
+        function resetGameProgress() {
+            if (confirm('Tem certeza que deseja reiniciar todo o seu progresso no jogo?')) {
+                localStorage.removeItem('codon_player');
+                player = { name: 'Estudante', avatar: 'microscope', xp: 0, level: 1, badges: [] };
+                updatePlayerUI();
+                renderBadges();
+                closeModal('settingsModal');
+            }
+        }
+
+        function openModal(id) {
+            playSound('click');
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            playSound('click');
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        }
+
+        function switchStudyTab(tabId) {
+            playSound('click');
+            document.querySelectorAll('.study-tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.study-tab-btn').forEach(btn => {
+                btn.classList.remove('active', 'text-emerald-400', 'bg-emerald-950/50', 'border-emerald-500/30');
+                btn.classList.add('text-slate-400', 'border-transparent');
+            });
+
+            const selectedTab = document.getElementById(tabId);
+            const selectedBtn = document.getElementById('btn-' + tabId);
+
+            if (selectedTab) selectedTab.classList.remove('hidden');
+            if (selectedBtn) {
+                selectedBtn.classList.add('active', 'text-emerald-400', 'bg-emerald-950/50', 'border-emerald-500/30');
+                selectedBtn.classList.remove('text-slate-400', 'border-transparent');
+            }
+        }
+
+        function toggleAccordion(accId) {
+            playSound('click');
+            const acc = document.getElementById(accId);
+            const icon = document.getElementById(accId + '-icon');
+            if (acc) {
+                const isHidden = acc.classList.contains('hidden');
+                acc.classList.toggle('hidden');
+                if (icon) {
+                    icon.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+                }
+            }
+        }
+
+        function checkStudyAnswer(btn, isCorrect, feedbackMsg) {
+            playSound(isCorrect ? 'correct' : 'wrong');
+            const parent = btn.closest('.space-y-3');
+            const feedback = parent.querySelector('.study-quiz-feedback');
+            if (feedback) {
+                feedback.classList.remove('hidden', 'text-emerald-400', 'text-rose-400');
+                feedback.classList.add(isCorrect ? 'text-emerald-400' : 'text-rose-400');
+                feedback.innerHTML = `<i class="fa-solid fa-${isCorrect ? 'circle-check' : 'circle-xmark'} mr-1"></i> ${feedbackMsg}`;
+            }
+        }
+
+        // INITIALIZATION
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+        });
+
+        window.onload = function() {
+            resizeCanvas();
+            animateCanvas();
+            loadProfileData();
+        };
+    </script>
+</body>
+</html>
